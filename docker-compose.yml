@@ -1,6 +1,33 @@
 version: "3"
 
 services:
+  demomongodb:
+    image: mongo:latest
+    container_name: "demomongodb"
+    ports:
+      - "27017:27017"
+
+  demopostgresdb:
+    image: postgres:latest
+    container_name: "demopostgresdb"
+    environment:
+      - POSTGRES_DB=orderdb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=root
+    ports:
+      - "5432:5432"
+
+  order-service:
+    image: order-service:1.0
+    container_name: "order-service"
+    ports:
+      - "8080:8080"
+    links:
+      - demomongodb
+      - demopostgresdb
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+
   zookeeper:
     image: confluentinc/cp-zookeeper:5.4.0
     hostname: zookeeper
@@ -23,7 +50,7 @@ services:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: "zookeeper:2181"
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:29092,PLAINTEXT_HOST://broker:9092
       KAFKA_METRIC_REPORTERS: io.confluent.metrics.reporter.ConfluentMetricsReporter
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
